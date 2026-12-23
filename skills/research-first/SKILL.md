@@ -36,7 +36,7 @@ Research first: a new feature or integration, an unfamiliar library or API, a ch
 Skip: questions you can answer from the repo, small fixes, typos, renames, when an existing `notes/` file already answers it, or when the user said not to research.
 
 ## Brief template
-Spawn `lowgear:researcher` (Haiku). The brief is self-contained:
+Spawn `lowgear:researcher` (small model). The brief is self-contained:
 ```
 Question: What does the requests library retry by default, and how is backoff set?
 Already known: we use requests 2.32 in src/client.py; no retries today.

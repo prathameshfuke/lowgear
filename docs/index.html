@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lowgear for Claude Code</title>
-<meta name="description" content="A Claude Code plugin for long task lists. Every task starts on the smallest model that fits and shifts up only when it has to.">
+<title>Lowgear. Start small, shift up.</title>
+<meta name="description" content="A harness for coding agents with long task lists. Every task starts on the smallest model that fits and shifts up only when it has to.">
 <meta name="theme-color" content="#0d0d0d">
 <meta property="og:title" content="Lowgear. Start small. Shift up.">
-<meta property="og:description" content="A Claude Code plugin for long task lists. Every task starts on the smallest model that fits and shifts up only when it has to.">
+<meta property="og:description" content="A harness for coding agents with long task lists. Every task starts on the smallest model that fits and shifts up only when it has to.">
 <meta property="og:image" content="https://prathameshfuke.github.io/lowgear/cover.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 2h24v24H2z' fill='%23e5fe40'/%3E%3Cpath d='M26 2l5 5v24l-5-5z' fill='%238c9c1f'/%3E%3Cpath d='M2 26h24l5 5H7z' fill='%23b4c92c'/%3E%3Cpath d='M7 20h5v-6h5V8h5' fill='none' stroke='%230d0d0d' stroke-width='3'/%3E%3C/svg%3E">
@@ -15,10 +15,8 @@
 :root{
   color-scheme:dark;
   --black:#0d0d0d; --coal:#1a1a1a; --line:#3a3a3a; --white:#fff; --soft:#adadad;
-  --haiku:#e5fe40; --haiku-r:#8c9c1f; --haiku-b:#b4c92c;
-  --sonnet:#9a85ff; --sonnet-r:#4f3db3; --sonnet-b:#715bdb;
-  --opus:#ff7a52; --opus-r:#a83c1c; --opus-b:#d65630;
-  --you:#fff; --you-r:#7d7d7d; --you-b:#b5b5b5;
+  --go:#e5fe40; --go-r:#8c9c1f; --go-b:#b4c92c; /* the one accent */
+  --block:#fff; --block-r:#7d7d7d; --block-b:#b5b5b5;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,Helvetica,sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 }
@@ -41,10 +39,9 @@ code,pre{font-family:var(--mono);font-size:.88em}
 .pop::before,.pop::after{content:"";position:absolute;transform-origin:0 0;transition:transform .12s}
 .pop::before{left:100%;top:0;width:var(--e);height:100%;background:var(--r);transform:skewY(45deg)}
 .pop::after{top:100%;left:0;height:var(--e);width:100%;background:var(--b);transform:skewX(45deg)}
-.haiku{--f:var(--haiku);--r:var(--haiku-r);--b:var(--haiku-b);color:var(--black)}
-.sonnet{--f:var(--sonnet);--r:var(--sonnet-r);--b:var(--sonnet-b);color:var(--black)}
-.opus{--f:var(--opus);--r:var(--opus-r);--b:var(--opus-b);color:var(--black)}
-.you{--f:var(--you);--r:var(--you-r);--b:var(--you-b);color:var(--black)}
+.go{--f:var(--go);--r:var(--go-r);--b:var(--go-b);color:var(--black)}
+.block{--f:var(--block);--r:var(--block-r);--b:var(--block-b);color:var(--black)}
+.dim{--f:#2b2b2b;--r:#474747;--b:#3a3a3a;color:var(--white)}
 .ink{--f:#0d0d0d;--r:#4d4d4d;--b:#333;color:var(--white)}
 button.pop,a.pop{transition:transform .12s;text-decoration:none}
 button.pop:active,a.pop:active{transform:translate(var(--e),var(--e))}
@@ -60,15 +57,13 @@ nav .pop{--e:5px;color:var(--black);font-weight:650;padding:6px 16px}
 nav .pop:hover{color:var(--black)}
 
 .hero{text-align:center;padding:clamp(64px,9vw,116px) 0 64px}
-.hero h1 span{display:block}.hero h1 span+span{color:var(--haiku)}
+.hero h1 span{display:block}.hero h1 span+span{color:var(--go)}
 .hero .lede{margin:32px auto 38px}
 .cta{display:inline-flex;align-items:center;gap:18px;padding:17px 24px;font-weight:650;max-width:calc(100% - 9px)}
-.cta code{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cta b{font-weight:700;min-width:54px}
 
 .window{--e:14px;--f:var(--coal);--r:#5b5b5b;--b:#3d3d3d;text-align:left}
 .bar{height:46px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--soft)}
-.bar i{width:12px;height:12px;border-radius:50%;margin-right:8px}
+.bar i{width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--line)}
 .bar span{flex:1;text-align:center;margin-right:60px}
 .sim{display:grid;grid-template-columns:296px 1fr}
 .tasks{background:#121212;padding:18px 24px 24px 18px;display:flex;flex-direction:column;gap:10px}
@@ -83,12 +78,11 @@ nav .pop:hover{color:var(--black)}
 #route .tag{fill:var(--white)}
 #steps{list-style:none;padding:0;margin-top:14px;display:grid;gap:8px;font-size:15px;min-height:182px;align-content:start}
 #steps li{display:grid;grid-template-columns:66px 1fr;gap:10px;line-height:1.4}
-.c-opus{color:var(--opus)}.c-sonnet{color:var(--sonnet)}.c-haiku{color:var(--haiku)}.c-you{color:var(--white)}
+#steps b{font-weight:650}.ok{color:var(--go)}
 
 section{padding:clamp(88px,12vw,156px) 0 clamp(72px,9vw,120px)}
 .head{text-align:center}.head .lede{margin:24px auto 0}
-.band{color:var(--black)}.band .lede{color:#1f1f1f}
-.lime{background:var(--haiku)}.violet{background:var(--sonnet)}.orange{background:var(--opus)}
+.band{background:var(--white);color:var(--black)}.band .lede{color:#4a4a4a}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(44px,7vw,92px);align-items:center}
 .split .lede{margin-top:24px}
 
@@ -102,9 +96,15 @@ section{padding:clamp(88px,12vw,156px) 0 clamp(72px,9vw,120px)}
 
 .towers{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,5vw,64px);align-items:end;margin-top:72px;padding-right:22px}
 .tower{--e:22px;display:flex;align-items:flex-end;padding:clamp(10px,1.8vw,20px);font-size:clamp(23px,5vw,58px);font-weight:700;letter-spacing:-.045em;line-height:1}
-.towers .haiku{height:130px}.towers .sonnet{height:250px}.towers .opus{height:400px}
+.tower:nth-child(1){height:130px}.tower:nth-child(2){height:250px}.tower:nth-child(3){height:400px}
 .jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,5vw,64px);margin-top:54px;padding-right:22px}
 .jobs p{color:var(--soft);line-height:1.42}.jobs b{display:none}
+
+.scroll{margin-top:64px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,table td{padding:18px 20px 18px 0;border-bottom:1px solid var(--line);font-weight:400}
+thead th{color:var(--soft);font-size:15px}tbody th{font-weight:650}
+table small{display:inline-block;margin-left:8px;color:var(--soft);font-weight:400;font-size:14px}
 
 .scores{display:grid;gap:34px}
 .score{display:grid;grid-template-columns:1fr auto;gap:4px 24px;align-items:center}
@@ -123,25 +123,29 @@ section{padding:clamp(88px,12vw,156px) 0 clamp(72px,9vw,120px)}
 .units i{width:20px;height:20px;background:var(--line)}.units .pop{--e:5px;background:var(--f)}
 .units span{--e:6px;padding:6px 16px;font-weight:650}
 
-.sheet{--e:14px;--f:var(--white);--r:var(--sonnet-r);--b:#6d59c9;color:var(--black);padding:28px}
+.sheet{--e:14px;--f:var(--white);--r:#7d7d7d;--b:#b5b5b5;color:var(--black);padding:28px}
 .sheet>p{font-weight:650;font-size:21px;line-height:1.25;letter-spacing:-.02em;margin-bottom:22px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding-right:8px}
 .opts button{--e:8px;--f:#ececec;--r:#9b9b9b;--b:#c4c4c4;color:var(--black);padding:18px 10px 15px;font-weight:600;font-size:15px}
-.opts button[aria-pressed=true]{--f:var(--haiku);--r:var(--haiku-r);--b:var(--haiku-b)}
+.opts button[aria-pressed=true]{--f:var(--go);--r:var(--go-r);--b:var(--go-b)}
 .opts button:focus-visible{outline-color:var(--black)}
 .opts svg{display:block;width:84px;margin:0 auto 14px}
 .sheet output{display:block;margin-top:28px;font-size:15px;min-height:3em}
 
 .parts{margin-top:60px;display:grid;grid-template-columns:276px 1fr;border-top:1px solid var(--line)}
 .parts dt,.parts dd{padding:17px 0;border-bottom:1px solid var(--line)}
-.parts dt{font:600 15px/1.7 var(--mono);color:var(--haiku)}
+.parts dt{font:600 15px/1.7 var(--mono);color:var(--white)}
 .parts dd{color:var(--soft)}
 
 .install ol{list-style:none;padding:0;margin:56px auto 0;display:grid;grid-template-columns:minmax(0,1fr);gap:36px;max-width:720px}
 .install li{min-width:0}.install li>p{margin-bottom:11px;font-weight:600;font-size:19px;letter-spacing:-.015em}
 .line{--e:9px;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 20px;margin-right:9px}
 .line code{flex:1;overflow-x:auto;white-space:nowrap;padding:9px 0}
-.line button{background:var(--haiku);color:var(--black);font-weight:650;font-size:15px;padding:8px 14px;min-width:82px}
+.line button{background:var(--go);color:var(--black);font-weight:650;font-size:15px;padding:8px 14px;min-width:82px}
+.tabs{display:flex;justify-content:center;margin-top:44px}
+.tabs button{padding:11px 22px;border:1px solid var(--line);font-weight:600}.tabs button+button{border-left:0}
+.tabs button[aria-pressed=true]{background:var(--white);color:var(--black)}
+[hidden]{display:none!important}
 .install .more{margin:52px auto 0;max-width:720px}
 footer{padding:44px 0 60px;color:var(--soft);font-size:15px}
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap}footer span{margin-right:auto}
@@ -159,7 +163,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap}footer span{margin-right:auto}
   .wrap{width:calc(100% - 44px)}
   .window,.sheet{margin-right:4px}.bar span{margin-right:0}.map{padding:16px 14px 22px}
   .tower{--e:12px}.towers,.jobs{padding-right:12px}
-  .towers .haiku{height:80px}.towers .sonnet{height:150px}.towers .opus{height:240px}
+  .tower:nth-child(1){height:80px}.tower:nth-child(2){height:150px}.tower:nth-child(3){height:240px}
   .jobs{grid-template-columns:1fr;gap:20px}.jobs b{display:block;color:var(--white)}
   .score{grid-template-columns:1fr}.ticks{margin:8px 0}
   .doc{font-size:12px;padding:18px 16px 22px}.sheet{padding:22px 18px}
@@ -170,20 +174,20 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap}footer span{margin-right:auto}
 <body>
 <nav aria-label="Main"><div class="wrap">
   <a class="name" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 1h25v25H1z" fill="#e5fe40"/><path d="M26 1l5 5v25l-5-5z" fill="#8c9c1f"/><path d="M1 26h25l5 5H6z" fill="#b4c92c"/><path d="M6 20h5v-6h5V8h5" fill="none" stroke="#0d0d0d" stroke-width="3"/></svg>Lowgear</a>
-  <a class="hide" href="#loop">How it works</a><a class="hide" href="#models">Models</a><a class="hide" href="#limits">Limits</a>
-  <a class="pop you" href="https://github.com/prathameshfuke/lowgear">GitHub</a>
+  <a class="hide" href="#loop">How it works</a><a class="hide" href="#models">Models</a><a class="hide" href="#limits">Limits</a><a class="hide" href="#install">Install</a>
+  <a class="pop block" href="https://github.com/prathameshfuke/lowgear">GitHub</a>
 </div></nav>
 
 <main id="top">
 <div class="wrap hero">
   <h1><span>Start small.</span><span>Shift up.</span></h1>
-  <p class="lede">Lowgear is a Claude Code plugin for long task lists. Every task starts on the smallest model that fits, and shifts up only when it has to.</p>
-  <button class="pop haiku cta copy" type="button" data-copy="/plugin marketplace add prathameshfuke/lowgear"><code>/plugin marketplace add prathameshfuke/lowgear</code><b>Copy</b></button>
+  <p class="lede">Lowgear is a harness for coding agents with long task lists. Every task starts on the smallest model that fits, and shifts up only when it has to.</p>
+  <a class="pop go cta" href="#install">Install for Claude Code or Codex</a>
 </div>
 
 <div class="wrap" id="demo">
   <div class="window pop">
-    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>PROGRESS.md</span></div>
+    <div class="bar"><i></i><i></i><i></i><span>PROGRESS.md</span></div>
     <div class="sim">
       <div class="tasks" id="tasks"><p>Pick a task to see its route</p></div>
       <div class="map"><svg id="route" aria-hidden="true"></svg><ol id="steps" aria-live="polite"></ol></div>
@@ -194,27 +198,34 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap}footer span{margin-right:auto}
 <section id="loop"><div class="wrap">
   <div class="head"><h2>One task at a time, all the way to done.</h2></div>
   <ol class="loop">
-    <li class="pop you"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 9h7v7H4zM4 28h7v7H4zM18 12h22M18 31h22"/></svg><h3>Read</h3><p>The next open task</p></li>
-    <li class="pop haiku"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 38h11V27h11V16h14"/><path d="M32 8l8 8-8 8"/></svg><h3>Pick</h3><p>The smallest model that fits</p></li>
-    <li class="pop sonnet"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><path d="M15 10L4 22l11 12M29 10l11 12-11 12"/></svg><h3>Build</h3><p>Only this task</p></li>
-    <li class="pop haiku"><svg viewBox="0 0 44 44" aria-hidden="true" fill="currentColor"><path d="M3 30h6v9H3zM12 24h6v15h-6zM21 18h6v21h-6zM30 12h6v27h-6z"/><path d="M39 6h3v33h-3z" opacity=".35"/></svg><h3>Grade</h3><p>By a model that didn’t build it</p></li>
-    <li class="pop you"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5"><path d="M5 23l11 11L39 9"/></svg><h3>Record</h3><p>Tick it off, take the next</p></li>
+    <li class="pop dim"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 9h7v7H4zM4 28h7v7H4zM18 12h22M18 31h22"/></svg><h3>Read</h3><p>The next open task</p></li>
+    <li class="pop dim"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 38h11V27h11V16h14"/><path d="M32 8l8 8-8 8"/></svg><h3>Pick</h3><p>The smallest model that fits</p></li>
+    <li class="pop dim"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4"><path d="M15 10L4 22l11 12M29 10l11 12-11 12"/></svg><h3>Build</h3><p>Only this task</p></li>
+    <li class="pop dim"><svg viewBox="0 0 44 44" aria-hidden="true" fill="currentColor"><path d="M3 30h6v9H3zM12 24h6v15h-6zM21 18h6v21h-6zM30 12h6v27h-6z"/><path d="M39 6h3v33h-3z" opacity=".35"/></svg><h3>Grade</h3><p>By a separate grader</p></li>
+    <li class="pop go"><svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5"><path d="M5 23l11 11L39 9"/></svg><h3>Record</h3><p>Tick it off, take the next</p></li>
   </ol>
-  <div class="fork"><b>Didn’t pass?</b><p><b class="c-sonnet">Try again</b>Once, with the grader’s notes</p><p><b class="c-opus">Shift up</b>To the next model size</p><p><b>Ask you</b>If Opus can’t pass it either</p></div>
+  <div class="fork"><b>Didn’t pass?</b><p><b>Try again</b>Once, with the grader’s notes</p><p><b>Shift up</b>To the next model size</p><p><b>Ask you</b>If the largest can’t pass it either</p></div>
 </div></section>
 
 <section id="models" style="padding-top:0"><div class="wrap">
   <div class="head"><h2>Big models are for big problems.</h2>
   <p class="lede">When two sizes could do the job, the smaller one goes first.</p></div>
-  <div class="towers"><div class="tower pop haiku">Haiku</div><div class="tower pop sonnet">Sonnet</div><div class="tower pop opus">Opus</div></div>
+  <div class="towers"><div class="tower pop go">Small</div><div class="tower pop dim">Medium</div><div class="tower pop dim">Large</div></div>
   <div class="jobs">
-    <p><b>Haiku</b>Looks things up, reads the sources, and grades everyone’s work.</p>
-    <p><b>Sonnet</b>Writes code, tests and summaries. Most tasks land here.</p>
-    <p><b>Opus</b>Architecture, bugs nobody can explain, and plans that pull many sources together.</p>
+    <p><b>Small</b>Looks things up, reads the sources, and grades everyone’s work.</p>
+    <p><b>Medium</b>Writes code, tests and summaries. Most tasks land here.</p>
+    <p><b>Large</b>Architecture, bugs nobody can explain, and plans that pull many sources together.</p>
   </div>
+  <div class="scroll" id="agents" tabindex="0" role="region" aria-label="Which model each size uses, by agent"><table>
+    <thead><tr><td></td><th scope="col">Small</th><th scope="col">Medium</th><th scope="col">Large</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Claude Code</th><td>Haiku</td><td>Sonnet</td><td>Opus</td></tr>
+      <tr><th scope="row">Codex <small>experimental</small></th><td colspan="3">Any models you name when you set it up</td></tr>
+    </tbody>
+  </table></div>
 </div></section>
 
-<section class="band lime" id="grading"><div class="wrap split">
+<section class="band" id="grading"><div class="wrap split">
   <div><h2>Nobody marks their own homework.</h2>
   <p class="lede">You say what done means before work starts. A separate grader checks the result against it, and every score has to reach 4 out of 5.</p></div>
   <div class="scores">
@@ -226,15 +237,15 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap}footer span{margin-right:auto}
 
 <section id="memory"><div class="wrap split">
   <div><h2>Close the laptop. The list remembers.</h2>
-  <p class="lede">Progress lives in one plain file in your project, not in the chat. Come back tomorrow and Claude carries on from the next open task.</p></div>
-  <div class="window pop"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>PROGRESS.md</span></div>
-<div class="doc"><b class="c-haiku">[x]</b> Find the API’s rate limit
+  <p class="lede">Progress lives in one plain file in your project, not in the chat. Come back tomorrow, in a fresh session, and it carries on from the next open task.</p></div>
+  <div class="window pop"><div class="bar"><i></i><i></i><i></i><span>PROGRESS.md</span></div>
+<div class="doc"><b class="ok">[x]</b> Find the API’s rate limit
     <span class="d">done: number, source link</span>
-<b class="c-haiku">[x]</b> Add CSV export to orders
+<b class="ok">[x]</b> Add CSV export to orders
     <span class="d">done: tests pass, file opens</span>
-<b class="c-sonnet">[ ]</b> Tidy the pricing page
+<b>[ ]</b> Tidy the pricing page
     <span class="d">done: fits a 360 px phone</span>
-<b class="c-opus">[!]</b> Delete last year’s exports
+<b>[!]</b> Delete last year’s exports
     <span class="d">needs user: confirm first</span></div></div>
 </div></section>
 
@@ -242,14 +253,14 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap}footer span{margin-right:auto}
   <div class="head"><h2>It knows when to stop.</h2>
   <p class="lede">Long runs go wrong by going in circles. These brakes are built in.</p></div>
   <div class="limits">
-    <div class="limit"><div class="units" aria-hidden="true"><i class="pop opus"></i><i></i><i class="pop opus"></i><i class="pop opus"></i><i></i><i></i><i class="pop opus"></i><i></i><i></i><i class="pop opus"></i></div><p><b>Same step, 5 times in 10</b>The repeat is blocked, and Claude is told to try another approach.</p></div>
-    <div class="limit"><div class="units" aria-hidden="true"><i class="pop sonnet"></i><i class="pop sonnet"></i><i class="pop sonnet"></i></div><p><b>3 feedback rounds</b>Then you get the current version and a list of what is still open.</p></div>
-    <div class="limit"><div class="units" aria-hidden="true"><i class="pop haiku"></i><i class="pop haiku"></i><i class="pop haiku"></i><i class="pop haiku"></i><i class="pop haiku"></i><i class="pop haiku"></i><i class="pop haiku"></i><i class="pop haiku"></i></div><p><b>8 turns per research question</b>It keeps what it confirmed and says what it could not.</p></div>
-    <div class="limit"><div class="units" aria-hidden="true"><span class="pop you">Needs you</span></div><p><b>Anything you can’t take back</b>Claude is told to leave purchases, messages, publishing, deleting, logins and production to you, and move on to the next task.</p></div>
+    <div class="limit"><div class="units" aria-hidden="true"><i class="pop block"></i><i></i><i class="pop block"></i><i class="pop block"></i><i></i><i></i><i class="pop block"></i><i></i><i></i><i class="pop block"></i></div><p><b>Same step, 5 times in 10</b>The repeat is blocked, and the agent is told to try another approach.</p></div>
+    <div class="limit"><div class="units" aria-hidden="true"><i class="pop block"></i><i class="pop block"></i><i class="pop block"></i></div><p><b>3 feedback rounds</b>Then you get the current version and a list of what is still open.</p></div>
+    <div class="limit"><div class="units" aria-hidden="true"><i class="pop block"></i><i class="pop block"></i><i class="pop block"></i><i class="pop block"></i><i class="pop block"></i><i class="pop block"></i><i class="pop block"></i><i class="pop block"></i></div><p><b>8 turns per research question</b>It keeps what it confirmed and says what it could not.</p></div>
+    <div class="limit"><div class="units" aria-hidden="true"><span class="pop go">Needs you</span></div><p><b>Anything you can’t take back</b>The agent is told to leave purchases, messages, publishing, deleting, logins and production to you, and move on to the next task.</p></div>
   </div>
 </div></section>
 
-<section class="band violet" id="choices"><div class="wrap split">
+<section class="" id="choices"><div class="wrap split">
   <div><h2>Real choices, not “any feedback?”</h2>
   <p class="lede">For design and writing, Lowgear asks about the actual trade-off. Pick one and the next version is built around it. Pick “Good as is” and it stops.</p></div>
   <div class="sheet pop"><p>The pricing table is cut off on a small phone. How should it fit?</p>
@@ -273,25 +284,32 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap}footer span{margin-right:auto}
   </dl>
 </div></section>
 
-<section class="band orange install" id="install"><div class="wrap">
+<section class="install" id="install"><div class="wrap">
   <div class="head"><h2>Put it in gear.</h2></div>
-  <ol>
-    <li><p>Add it to Claude Code</p><div class="line pop ink"><code>/plugin marketplace add prathameshfuke/lowgear</code><button class="copy" type="button" data-copy="/plugin marketplace add prathameshfuke/lowgear"><b>Copy</b></button></div></li>
-    <li><p>Install the plugin</p><div class="line pop ink"><code>/plugin install lowgear@lowgear</code><button class="copy" type="button" data-copy="/plugin install lowgear@lowgear"><b>Copy</b></button></div></li>
-    <li><p>Put your tasks in PROGRESS.md, then start</p><div class="line pop ink"><code>/lowgear:run work through PROGRESS.md</code><button class="copy" type="button" data-copy="/lowgear:run work through PROGRESS.md"><b>Copy</b></button></div></li>
+  <div class="tabs" role="group" aria-label="Your coding agent"><button type="button" aria-pressed="true" data-for="cc">Claude Code</button><button type="button" aria-pressed="false" data-for="cx">Codex</button></div>
+  <ol id="cc">
+    <li><p>Add it</p><div class="line pop dim"><code>/plugin marketplace add prathameshfuke/lowgear</code><button class="copy" type="button" data-copy="/plugin marketplace add prathameshfuke/lowgear"><b>Copy</b></button></div></li>
+    <li><p>Install the plugin</p><div class="line pop dim"><code>/plugin install lowgear@lowgear</code><button class="copy" type="button" data-copy="/plugin install lowgear@lowgear"><b>Copy</b></button></div></li>
+    <li><p>Put your tasks in PROGRESS.md, then start</p><div class="line pop dim"><code>/lowgear:run work through PROGRESS.md</code><button class="copy" type="button" data-copy="/lowgear:run work through PROGRESS.md"><b>Copy</b></button></div></li>
   </ol>
-  <p class="more">Needs Python 3 on macOS or Linux. Codex support is experimental: <a href="https://github.com/prathameshfuke/lowgear#codex">set it up from the README</a>.</p>
+  <ol id="cx" hidden>
+    <li><p>Get the files</p><div class="line pop dim"><code>git clone https://github.com/prathameshfuke/lowgear</code><button class="copy" type="button" data-copy="git clone https://github.com/prathameshfuke/lowgear"><b>Copy</b></button></div></li>
+    <li><p>From that folder, add the agents to your project and name your models</p><div class="line pop dim"><code>python3 -m harness.codex_gen --install ~/my-project --small MODEL --medium MODEL --large MODEL</code><button class="copy" type="button" data-copy="python3 -m harness.codex_gen --install ~/my-project --small MODEL --medium MODEL --large MODEL"><b>Copy</b></button></div></li>
+    <li><p>In Codex, add the folder with <code>/plugins</code>, then approve its hooks in <code>/hooks</code></p></li>
+  </ol>
+  <p class="more" id="cc-note">Needs Python 3 on macOS or Linux.</p>
+  <p class="more" id="cx-note" hidden>Needs Python 3.11 or newer. Codex support is experimental: it passes our own checks but hasn’t been used in a live Codex session yet.</p>
 </div></section>
 </main>
-<footer><div class="wrap"><span>Lowgear is open source under the MIT license. An independent project, not made by Anthropic.</span><a href="https://github.com/prathameshfuke/lowgear">Source on GitHub</a></div></footer>
+<footer><div class="wrap"><span>Lowgear is open source under the MIT license. An independent project, not made by Anthropic or OpenAI.</span><a href="https://github.com/prathameshfuke/lowgear">Source on GitHub</a></div></footer>
 
 <script>
-const LANES = [["You","you"],["Opus","opus"],["Sonnet","sonnet"],["Haiku","haiku"]];
+const LANES = [["You","you"],["Large","large"],["Medium","medium"],["Small","small"]];
 const TASKS = [
-  ["Fix the test that fails one run in ten", [["sonnet","Build","Adds a retry around the flaky call"],["haiku","2","The race is still there. Back with notes"],["sonnet","Retry","Tries a longer wait"],["haiku","3","Still fails under load. Shifts up"],["opus","Think","Finds two writers sharing one file, and locks it"],["haiku","5","Passes. Next task"]]],
-  ["Find the API’s rate limit", [["haiku","Look up","Reads the official docs, not a search snippet"],["haiku","5","Number and source check out. Next task"]]],
-  ["Add CSV export to orders", [["haiku","Look up","Checks how the CSV writer handles quotes"],["sonnet","Build","Writes the export and its tests"],["haiku","5","Tests pass and the file opens. Next task"]]],
-  ["Delete last year’s exports", [["sonnet","Prepare","Lists the files that would go"],["you","Ask","Marked as needing you. Lowgear moves on"]]],
+  ["Fix the test that fails one run in ten", [["medium","Build","Adds a retry around the flaky call"],["small","2","The race is still there. Back with notes"],["medium","Retry","Tries a longer wait"],["small","3","Still fails under load. Shifts up"],["large","Think","Finds two writers sharing one file, and locks it"],["small","5","Passes. Next task"]]],
+  ["Find the API’s rate limit", [["small","Look up","Reads the official docs, not a search snippet"],["small","5","Number and source check out. Next task"]]],
+  ["Add CSV export to orders", [["small","Look up","Checks how the CSV writer handles quotes"],["medium","Build","Writes the export and its tests"],["small","5","Tests pass and the file opens. Next task"]]],
+  ["Delete last year’s exports", [["medium","Prepare","Lists the files that would go"],["you","Ask","Marked as needing you. Lowgear moves on"]]],
 ];
 const svg = document.getElementById("route"), steps = document.getElementById("steps"), box = document.getElementById("tasks");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -306,13 +324,13 @@ function draw(play) {
   // square steps, like a gear gate
   const d = pts.map(([x, py], i) => i ? `H${(pts[i - 1][0] + x) / 2}V${py}H${x}` : `M${x} ${py}`).join("");
   const ms = 260 * path.length, go = play && !calm.matches && svg.animate;
-  for (const [o, c] of [[5, "#5e5e5e"], [2.5, "#5e5e5e"], [0, "#fff"]]) {
+  for (const [o, c] of [[5, "#4a4a4a"], [2.5, "#4a4a4a"], [0, "#9a9a9a"]]) {
     const t = el("path", {d, fill: "none", stroke: c, "stroke-width": 6, transform: `translate(${o} ${o})`}); svg.append(t);
     if (go) { const n = t.getTotalLength(); t.animate([{strokeDasharray: n, strokeDashoffset: n}, {strokeDasharray: n, strokeDashoffset: 0}], {duration: ms, easing: "ease-in-out"}); }
   }
   path.forEach(([l, tag], i) => {
-    const grade = /^\d$/.test(tag), g = el("g", {}), [x, py] = pts[i], s = grade ? 15 : 11, e = 6, a = x - s, b = x + s, c = py - s, f = py + s;
-    g.append(el("path", {d: `M${b} ${c}l${e} ${e}V${f + e}l${-e} ${-e}z`, fill: `var(--${l}-r)`}), el("path", {d: `M${a} ${f}H${b}l${e} ${e}H${a + e}z`, fill: `var(--${l}-b)`}), el("path", {d: `M${a} ${c}H${b}V${f}H${a}z`, fill: `var(--${l})`}));
+    const grade = /^\d$/.test(tag), k = grade && tag >= 4 ? "go" : "block", g = el("g", {}), [x, py] = pts[i], s = grade ? 15 : 11, e = 6, a = x - s, b = x + s, c = py - s, f = py + s;
+    g.append(el("path", {d: `M${b} ${c}l${e} ${e}V${f + e}l${-e} ${-e}z`, fill: `var(--${k}-r)`}), el("path", {d: `M${a} ${f}H${b}l${e} ${e}H${a + e}z`, fill: `var(--${k}-b)`}), el("path", {d: `M${a} ${c}H${b}V${f}H${a}z`, fill: `var(--${k})`}));
     g.append(grade ? el("text", {x, y: py + 5.5, "text-anchor": "middle", style: "fill:#0d0d0d;font-weight:750;font-size:16px"}, tag) : el("text", {class: "tag", x, y: py - 20, "text-anchor": "middle"}, tag));
     svg.append(g);
     if (go) g.animate([{opacity: 0}, {opacity: 1}], {duration: 120, delay: ms * i / path.length, fill: "backwards"});
@@ -320,10 +338,10 @@ function draw(play) {
 }
 function show(i, play) {
   now = i;
-  box.querySelectorAll("button").forEach((b, n) => { b.setAttribute("aria-pressed", n === i); b.className = n === i ? "pop haiku" : ""; });
+  box.querySelectorAll("button").forEach((b, n) => { b.setAttribute("aria-pressed", n === i); b.className = n === i ? "pop go" : ""; });
   steps.replaceChildren(...TASKS[i][1].map(([l, tag, say]) => {
     const li = document.createElement("li"), b = document.createElement("b"), s = document.createElement("span");
-    b.className = "c-" + l; b.textContent = LANES.find(x => x[1] === l)[0]; s.textContent = /^\d$/.test(tag) ? `Grades it ${tag} out of 5. ${say}` : say; li.append(b, s); return li; }));
+    b.textContent = LANES.find(x => x[1] === l)[0]; s.textContent = /^\d$/.test(tag) ? `Grades it ${tag} out of 5. ${say}` : say; li.append(b, s); return li; }));
   draw(play);
 }
 TASKS.forEach(([name], i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = name; b.onclick = () => show(i, true); box.append(b); });
@@ -339,6 +357,12 @@ document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
 document.querySelectorAll(".opts button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".opts button").forEach(x => x.setAttribute("aria-pressed", x === b));
   document.querySelector(".sheet output").textContent = b.dataset.say;
+});
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => {
+    x.setAttribute("aria-pressed", x === b);
+    for (const id of [x.dataset.for, x.dataset.for + "-note"]) document.getElementById(id).hidden = x !== b;
+  });
 });
 </script>
 </body>

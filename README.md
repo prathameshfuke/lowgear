@@ -1,19 +1,54 @@
 <p align="center">
-  <a href="https://prathameshfuke.github.io/lowgear/"><img src="docs/images/hero.png" alt="Lowgear. Start small, shift up. One task's route: Sonnet builds it, Haiku grades it 2, Sonnet retries, Haiku grades it 3, Opus takes over, Haiku grades it 5." width="100%"></a>
+  <a href="https://prathameshfuke.github.io/lowgear/"><img src="docs/images/hero.png" alt="Lowgear. Start small, shift up. One task's route: a medium model builds it, a small one grades it 2, medium retries, small grades it 3, a large model takes over, small grades it 5." width="100%"></a>
 </p>
 
 # Lowgear
 
-A Claude Code plugin for long task lists. Every task starts on the smallest model that fits, and shifts up only when it has to. A separate model grades each result before the next task starts.
+A harness for coding agents with long task lists. Every task starts on the smallest model that fits, and shifts up only when it has to. A separate grader checks each result before the next task starts.
 
 **[Try the interactive version](https://prathameshfuke.github.io/lowgear/)**
 
+## Works with
+
+| Agent | Support | Small | Medium | Large |
+|---|---|---|---|---|
+| Claude Code | Supported | Haiku | Sonnet | Opus |
+| Codex | Experimental | you choose | you choose | you choose |
+
+The task list, the loop and the grading are plain Markdown and Python, so none of it depends on one company's models.
+
 ## Install
+
+### Claude Code
 
 ```
 /plugin marketplace add prathameshfuke/lowgear
 /plugin install lowgear@lowgear
 ```
+
+It needs Python 3 on macOS or Linux, and nothing else.
+
+### Codex
+
+Needs Python 3.11 or newer. It passes our own checks, but it hasn't been used in a live Codex session yet.
+
+1. Get the files:
+
+   ```
+   git clone https://github.com/prathameshfuke/lowgear && cd lowgear
+   ```
+
+2. Add the agents to your project, with the model you want for each size:
+
+   ```
+   python3 -m harness.codex_gen --install ~/my-project --small MODEL --medium MODEL --large MODEL
+   ```
+
+   Leave out `--small` or `--large` and those agents use your session's model. Leave out `--medium` and it uses `gpt-5.3-codex`.
+
+3. In Codex, add the folder with `/plugins`, then approve its hooks in `/hooks`. Approve them again after each update.
+
+## Use it
 
 Put your tasks in `PROGRESS.md`, each with a line that says what done means:
 
@@ -30,21 +65,18 @@ Then put it in gear:
 /lowgear:run work through PROGRESS.md
 ```
 
-It needs Python 3 on macOS or Linux, and nothing else.
-
 ## How it works
 
-<img src="docs/images/loop.png" alt="Read the next open task, pick the smallest model that fits, build only this task, grade it with a model that didn't build it, record it. If it doesn't pass: try again once with notes, shift up to the next model, then ask you." width="100%">
+<img src="docs/images/loop.png" alt="Read the next open task, pick the smallest model that fits, build only this task, grade it with a separate grader, record it. If it doesn't pass: try again once with notes, shift up to the next size, then ask you." width="100%">
 
-<img src="docs/images/models.png" alt="Haiku looks things up and grades. Sonnet writes code, tests and summaries. Opus handles architecture, unexplained bugs and big plans." width="100%">
+<img src="docs/images/models.png" alt="Small models look things up and grade. Medium models write code, tests and summaries. Large models handle architecture, unexplained bugs and big plans. Claude Code uses Haiku, Sonnet and Opus. Codex uses any models you name." width="100%">
 
 <img src="docs/images/grading.png" alt="Three scores from 1 to 5: meets the criteria, correct, complete. Every score has to reach 4." width="100%">
 
-<img src="docs/images/memory.png" alt="Progress lives in PROGRESS.md: done tasks are ticked, open ones are blank, and ones that need you are marked." width="100%">
-
-<img src="docs/images/limits.png" alt="Built-in brakes: the same step 5 times in 10 is blocked, 3 feedback rounds, 8 turns per research question, and anything you can't take back is left to you." width="100%">
-
-<img src="docs/images/choices.png" alt="Lowgear asks about real trade-offs, such as stacking pricing plans or swiping the table on a small phone." width="100%">
+- **It picks up where it left off.** Progress lives in `PROGRESS.md`, not in the chat.
+- **No "done" without proof.** The builder is told to run the check, and the grader to run it again.
+- **It stops going in circles.** The same step 5 times in 10 is blocked, and feedback ends after three rounds.
+- **It leaves the risky parts to you.** It's told not to buy, send, publish, delete or log in to anything.
 
 ## Commands
 
@@ -58,17 +90,10 @@ It needs Python 3 on macOS or Linux, and nothing else.
 
 ## Protect your tests
 
-Put tests in a `gate/` folder before the session starts. Edits to them are blocked, and Claude can't finish if they were changed. Queued tasks pass only if their tests pass.
+Put tests in a `gate/` folder before the session starts. Edits to them are blocked, and the agent can't finish if they were changed. Queued tasks pass only if their tests pass.
 
 These hooks are guardrails, not a sandbox, so keep your usual permission settings on.
 
-## Codex
-
-Codex support is experimental.
-
-1. Add this folder with `/plugins`, then approve its hooks in `/hooks`. Approve them again after each update.
-2. Copy the agents into your project: `python3 -m harness.codex_gen --install /path/to/project`
-
 ## License
 
-[MIT](LICENSE). An independent project, not made by Anthropic.
+[MIT](LICENSE). An independent project, not made by Anthropic or OpenAI.

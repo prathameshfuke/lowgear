@@ -11,20 +11,22 @@ description: "Use only when the user explicitly invokes /lowgear:run or asks to 
 4. Route it, run it, grade it, record it (below), then continue.
 5. Work you discover goes to the bottom of the queue, not into the current item.
 
-## Route by tier
-| Task shape | Agent | Model |
+## Route by size
+| Task shape | Agent | Model size |
 |---|---|---|
-| Web search and reading, cited notes | `lowgear:researcher` | Haiku |
-| Normal coding, tests, summaries, rote edits | `lowgear:worker` | Sonnet |
-| Architecture, ambiguous debugging, synthesis, plans, final verdicts | `lowgear:thinker` | Opus |
-| Grading | `lowgear:grader` | Haiku |
+| Web search and reading, cited notes | `lowgear:researcher` | Small |
+| Normal coding, tests, summaries, rote edits | `lowgear:worker` | Medium |
+| Architecture, ambiguous debugging, synthesis, plans, final verdicts | `lowgear:thinker` | Large |
+| Grading | `lowgear:grader` | Small |
 
-Unsure between two tiers: try the smaller. Every brief is self-contained: goal, input paths, output path and format, done criteria. Agents return conclusions, not dumps.
+Each agent file sets its own model. In Claude Code, small is Haiku, medium is Sonnet and large is Opus. In Codex the agents have no `lowgear:` prefix (`researcher`, `worker`, `thinker`, `grader`) and use the models chosen at install.
+
+Unsure between two sizes: try the smaller. Every brief is self-contained: goal, input paths, output path and format, done criteria. Agents return conclusions, not dumps.
 
 ## Grade every item
 - Spawn `lowgear:grader` with the item, its `done:` line and the output path. The doer never grades its own work.
 - Pass = every score at least 4.
-- Fail: retry once on the same tier with the grader's notes. Fail again: escalate one tier. Fail at Opus: mark `[!] needs user`.
+- Fail: retry once on the same size with the grader's notes. Fail again: move up one size. Fail on large: mark `[!] needs user`.
 - Append one line to `evals/log.md`: `YYYY-MM-DD | item | tier | attempts | min score | pass/fail`.
 - About every 10 items, read that log: route task types that keep escalating one tier up, and try the ones that always pass first time one tier down.
 

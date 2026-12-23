@@ -233,7 +233,7 @@ def _pre(d, st):
     return (2, hit) if hit else (0, "")
 
 
-BRIEF = ("[lowgear] Research first: before building, spawn the `lowgear:researcher` agent (Haiku, cap 8 turns).\n"
+BRIEF = ("[lowgear] Research first: before building, spawn the `lowgear:researcher` agent (small model, cap 8 turns).\n"
          "Brief: question, what is already known, output path notes/<slug>.md, source rules, last line `intent: <label>` "
          "(skill lowgear:research-first).\n"
          "Then build from that note. Skip if the change is trivial.")
