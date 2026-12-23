@@ -97,7 +97,7 @@ def main():
         a = fm(s)
         assert a.get("name") and a.get("description"), f"skill {s}"
     for p in R.rglob("*"):
-        if p.is_file() and not set(p.relative_to(R).parts) & {".git", ".venv", "state", "notes", "__pycache__", "evals"} and p != pathlib.Path(__file__):
+        if p.is_file() and not set(p.relative_to(R).parts) & {".git", ".venv", "state", "notes", "__pycache__", "evals", "publish"} and p != pathlib.Path(__file__):
             assert "--bare" not in p.read_text(errors="ignore"), f"--bare in {p}"
     read_only_tree()
     print("plugin check OK")

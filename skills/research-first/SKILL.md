@@ -21,7 +21,7 @@ The commands below use `api-fact`, `q-${CLAUDE_SESSION_ID}-retry1.txt` (the brie
 python3 -B "${CLAUDE_PLUGIN_ROOT}/harness/cache.py" lookup --intent api-fact --query-file /tmp/harness-cache/q-${CLAUDE_SESSION_ID}-retry1.txt
 ```
    Exit 0 = hit: the JSON has `result`. Use it and do NOT spawn the researcher, unless `verify` is true (step 2). Exit 1 = miss: go to step 3. Any other exit = the arguments or file were refused: treat it as a miss.
-2. Only if the hit says `"verify": true`: still run the researcher, then have the `harness:grader` agent say whether the two answers agree. Record only that explicit verdict, with the 64-character `key` from the hit JSON in place of KEY, and `agree` or `disagree`. Each check can be recorded once.
+2. Only if the hit says `"verify": true`: still run the researcher, then have the `lowgear:grader` agent say whether the two answers agree. Record only that explicit verdict, with the 64-character `key` from the hit JSON in place of KEY, and `agree` or `disagree`. Each check can be recorded once.
 ```
 python3 -B "${CLAUDE_PLUGIN_ROOT}/harness/cache.py" label --key KEY --verdict disagree
 ```
@@ -36,7 +36,7 @@ Research first: a new feature or integration, an unfamiliar library or API, a ch
 Skip: questions you can answer from the repo, small fixes, typos, renames, when an existing `notes/` file already answers it, or when the user said not to research.
 
 ## Brief template
-Spawn `harness:researcher` (Haiku). The brief is self-contained:
+Spawn `lowgear:researcher` (Haiku). The brief is self-contained:
 ```
 Question: What does the requests library retry by default, and how is backoff set?
 Already known: we use requests 2.32 in src/client.py; no retries today.

@@ -70,7 +70,7 @@ def _baseline():
     return {"gate": gd, "snap": snap, "recent": [], "hist": [], "tool_calls": 0}
 
 
-RESEARCHERS = ("researcher", "harness:researcher")  # plugin agents are namespaced <plugin>:<name>
+RESEARCHERS = ("researcher", "lowgear:researcher")  # plugin agents are namespaced <plugin>:<name>
 
 
 def _brief(args):
@@ -233,9 +233,9 @@ def _pre(d, st):
     return (2, hit) if hit else (0, "")
 
 
-BRIEF = ("[harness] Research first: before building, spawn the `harness:researcher` agent (Haiku, cap 8 turns).\n"
+BRIEF = ("[lowgear] Research first: before building, spawn the `lowgear:researcher` agent (Haiku, cap 8 turns).\n"
          "Brief: question, what is already known, output path notes/<slug>.md, source rules, last line `intent: <label>` "
-         "(skill harness:research-first).\n"
+         "(skill lowgear:research-first).\n"
          "Then build from that note. Skip if the change is trivial.")
 # A build verb counts only where it opens a request ("can you add", "I want to build"), so questions and "fix the add button" do not.
 ASK = re.compile(r"^(?:(?:ok|okay|so|now|next|also|please|pls|hey|hi|great|thanks|then|and|alright)\b[,!:]?\s*)*"
@@ -283,9 +283,9 @@ def _start(d, st):
     lines, proj = [], _project(d)
     p = os.path.join(proj, "PROGRESS.md") if proj else ""
     if p and os.path.isfile(p):
-        lines.append(f"[harness] Task state: {' '.join(p.splitlines())} (read it first).")
-    lines.append("[harness] Budget mode: unattended (the runner sets the USD cap)." if os.environ.get("HARNESS_UNATTENDED") == "1"
-                 else f"[harness] Budget mode: interactive, soft USD limits; hard: loop breaker, {MAX_CALLS} tool calls.")
+        lines.append(f"[lowgear] Task state: {' '.join(p.splitlines())} (read it first).")
+    lines.append("[lowgear] Budget mode: unattended (the runner sets the USD cap)." if os.environ.get("HARNESS_UNATTENDED") == "1"
+                 else f"[lowgear] Budget mode: interactive, soft USD limits; hard: loop breaker, {MAX_CALLS} tool calls.")
     return 0, "\n".join(lines)
 
 
@@ -548,10 +548,10 @@ def _selftest(tmp):
     G = "ttt what is the retry default\nintent: api-fact"
     done(G, "OTHER", sub="other:researcher")
     assert not cache.lookup("api-fact", G, model="haiku")["hit"]
-    done(G, "NS-ANSWER", sub="harness:researcher", modelsUsed=["claude-haiku-5-5"])
+    done(G, "NS-ANSWER", sub="lowgear:researcher", modelsUsed=["claude-haiku-5-5"])
     assert cache.lookup("api-fact", G)["result"] == "NS-ANSWER"
     os.environ["HARNESS_CACHE_DENY_HIT"] = "1"
-    assert agent("ns", subagent_type="harness:researcher", prompt=G)[0] == 2
+    assert agent("ns", subagent_type="lowgear:researcher", prompt=G)[0] == 2
     del os.environ["HARNESS_CACHE_DENY_HIT"]
     # UserPromptSubmit / SessionStart: documented JSON on stdout, exit 0, fail open
     saved_proj = os.environ.pop("CLAUDE_PROJECT_DIR", None)
@@ -561,7 +561,7 @@ def _selftest(tmp):
                                                     env={**os.environ, **env})
     ups = lambda prompt, **env: hook("UserPromptSubmit", json.dumps(dict(session_id="ups", cwd=proj, prompt=prompt)), **env)
     out = json.loads(ups("Add CSV export to the reports page").stdout)["hookSpecificOutput"]
-    assert out["hookEventName"] == "UserPromptSubmit" and "harness:researcher" in out["additionalContext"]
+    assert out["hookEventName"] == "UserPromptSubmit" and "lowgear:researcher" in out["additionalContext"]
     assert out["additionalContext"].count("\n") == 2
     for quiet in ("How do I add CSV export?", "/add export", "fix the typo in add()", "Build CSV export as in notes/plan.md",
                   "Add CSV export, don't research it", "rename the add function", "add a comment here"):

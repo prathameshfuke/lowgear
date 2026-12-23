@@ -1,8 +1,8 @@
 ---
-name: harness
-description: "Use only when the user explicitly invokes the harness or asks to run the PROGRESS.md task loop (route items to tiers, grade, record). Not for ordinary coding tasks."
+name: run
+description: "Use only when the user explicitly invokes /lowgear:run or asks to run the PROGRESS.md task loop (route items to tiers, grade, record). Not for ordinary coding tasks."
 ---
-# harness
+# run
 
 ## Loop (one item at a time)
 1. Read `PROGRESS.md` in the project root first, on every turn and after every compaction. It is the source of truth. If it is missing, create it with one `[ ]` line per task.
@@ -14,15 +14,15 @@ description: "Use only when the user explicitly invokes the harness or asks to r
 ## Route by tier
 | Task shape | Agent | Model |
 |---|---|---|
-| Web search and reading, cited notes | `harness:researcher` | Haiku |
-| Normal coding, tests, summaries, rote edits | `harness:worker` | Sonnet |
-| Architecture, ambiguous debugging, synthesis, plans, final verdicts | `harness:thinker` | Opus |
-| Grading | `harness:grader` | Haiku |
+| Web search and reading, cited notes | `lowgear:researcher` | Haiku |
+| Normal coding, tests, summaries, rote edits | `lowgear:worker` | Sonnet |
+| Architecture, ambiguous debugging, synthesis, plans, final verdicts | `lowgear:thinker` | Opus |
+| Grading | `lowgear:grader` | Haiku |
 
 Unsure between two tiers: try the smaller. Every brief is self-contained: goal, input paths, output path and format, done criteria. Agents return conclusions, not dumps.
 
 ## Grade every item
-- Spawn `harness:grader` with the item, its `done:` line and the output path. The doer never grades its own work.
+- Spawn `lowgear:grader` with the item, its `done:` line and the output path. The doer never grades its own work.
 - Pass = every score at least 4.
 - Fail: retry once on the same tier with the grader's notes. Fail again: escalate one tier. Fail at Opus: mark `[!] needs user`.
 - Append one line to `evals/log.md`: `YYYY-MM-DD | item | tier | attempts | min score | pass/fail`.
@@ -35,6 +35,6 @@ Raw pages, logs and search dumps go in `notes/`; pass paths, not contents. After
 Purchases, sending messages, publishing, deleting, logins, anything touching production: mark the item `[!] needs user:` with what you need, and move to the next unblocked item.
 
 ## Related skills
-- `harness:research-first`: before building something new or using an unfamiliar library or API.
-- `harness:ui-route`: any UI task; picks one design skill.
-- `harness:feedback-rounds`: iterating on UI or copy; grader plus user feedback, 3 rounds at most.
+- `lowgear:research-first`: before building something new or using an unfamiliar library or API.
+- `lowgear:ui-route`: any UI task; picks one design skill.
+- `lowgear:feedback-rounds`: iterating on UI or copy; grader plus user feedback, 3 rounds at most.

@@ -11,8 +11,8 @@ One round = build or revise, one grader pass, at most one question batch. At mos
 ```
 python3 -B "${CLAUDE_PLUGIN_ROOT}/harness/rounds.py" start --session-id '${CLAUDE_SESSION_ID}' --criteria 3
 ```
-2. Build (round 1) or revise (rounds 2 and 3). For UI work, revise with the same skill `harness:ui-route` picked (hallmark, impeccable or its checklist).
-3. Spawn `harness:grader` on Haiku. Brief: the item, its done criteria, the output path, and "Start a fix line with BLOCKING: if it breaks a done criterion, accessibility (contrast, keyboard, labels) or the layout at a required width."
+2. Build (round 1) or revise (rounds 2 and 3). For UI work, revise with the same skill `lowgear:ui-route` picked (hallmark, impeccable or its checklist).
+3. Spawn `lowgear:grader` on Haiku. Brief: the item, its done criteria, the output path, and "Start a fix line with BLOCKING: if it breaks a done criterion, accessibility (contrast, keyboard, labels) or the layout at a required width."
 4. Record the result. Scores in grader order; `--blocking` is the number of BLOCKING lines. Example:
 ```
 python3 -B "${CLAUDE_PLUGIN_ROOT}/harness/rounds.py" grade --session-id '${CLAUDE_SESSION_ID}' --scores 4,5,3 --blocking 1

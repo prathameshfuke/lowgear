@@ -160,7 +160,7 @@ def ask_denial(sid, args, sdir=None):
             return None
         hint = " (If the user dropped this work, run rounds.py `end`.)"
         if st["phase"] == "build":
-            return f"Feedback round {st['round']} is not graded yet: spawn harness:grader and run rounds.py `grade`, then ask." + hint
+            return f"Feedback round {st['round']} is not graded yet: spawn lowgear:grader and run rounds.py `grade`, then ask." + hint
         if st["asked"]:
             return f"Feedback round {st['round']} already had its one question batch: run rounds.py `answer`." + hint
         bad = _batch_problem(args)

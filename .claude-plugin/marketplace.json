@@ -1,7 +1,7 @@
 {
-  "name": "harness-marketplace",
+  "name": "lowgear",
   "owner": {"name": "prathameshfuke"},
   "plugins": [
-    {"name": "harness", "source": "./", "description": "Works through a long task list, one task at a time, with the right-sized model and a separate grader."}
+    {"name": "lowgear", "source": "./", "description": "Works through a long task list, one task at a time, with the right-sized model and a separate grader."}
   ]
 }

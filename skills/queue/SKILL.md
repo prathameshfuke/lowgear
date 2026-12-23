@@ -1,6 +1,6 @@
 ---
 name: queue
-description: "Use only when the user explicitly asks to enqueue, check, run, schedule or serve harness queue tasks (/harness:queue). Not for general task lists."
+description: "Use only when the user explicitly asks to enqueue, check, run, schedule or serve lowgear queue tasks (/lowgear:queue). Not for general task lists."
 ---
 # queue
 
