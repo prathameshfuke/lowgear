@@ -1,0 +1,5 @@
+{
+  "name": "harness",
+  "version": "0.1.0",
+  "description": "Works through a long task list, one task at a time, with the right-sized model and a separate grader."
+}
